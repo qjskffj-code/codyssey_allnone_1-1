@@ -395,7 +395,7 @@ const formatDate = (iso) =>
 
 // 저장소 하나를 카드 HTML로 바꿉니다. (구조분해 할당 + 템플릿 리터럴)
 const repoCard = (repo) => {
-  const { name, description, language, html_url: url, stargazers_count: stars, pushed_at: pushedAt } = repo;
+  const { name, description, language, html_url: url, pushed_at: pushedAt } = repo;
   return `
     <li class="repo">
       <a class="repo__link" href="${escapeHTML(url)}" target="_blank" rel="noopener">
@@ -403,7 +403,6 @@ const repoCard = (repo) => {
         <p class="repo__desc">${escapeHTML(description || '설명이 아직 없습니다.')}</p>
         <p class="repo__meta">
           <span>${escapeHTML(language || '기타')}</span>
-          <span>★ ${stars}</span>
           <span>${formatDate(pushedAt)} 업데이트</span>
         </p>
       </a>

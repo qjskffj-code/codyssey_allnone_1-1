@@ -251,7 +251,7 @@ flowchart LR
 `fetch`와 `async/await`로 저장소를 받아 `filter`(포크 제외) → `sort`(최근 수정 순) → `slice`(6개)로 고른 뒤, `map`과 템플릿 리터럴로 카드 HTML을 만듭니다. 카드에 필요한 값은 구조분해 할당으로 꺼냅니다.
 
 ```js
-const { name, description, language, html_url: url, stargazers_count: stars, pushed_at: pushedAt } = repo;
+const { name, description, language, html_url: url, pushed_at: pushedAt } = repo;
 ```
 
 언어 필터 버튼은 받아 온 저장소의 언어 목록으로 자동 생성되고, 누르면 `state.filter`만 바뀐 뒤 목록을 다시 그립니다.
