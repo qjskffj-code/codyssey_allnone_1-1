@@ -913,6 +913,12 @@ textarea {
   border: 1px dashed var(--line);
 }
 
+/* 저장해 둔 목록을 보여 줄 때의 안내 문구 */
+.repo-status.success {
+  font-size: 14px;
+  color: var(--text-faint);
+}
+
 .repo-status.error {
   border-color: var(--error);
   color: var(--error);

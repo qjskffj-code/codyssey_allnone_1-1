@@ -9,6 +9,8 @@ const SCROLL_TOP_SHOW = 300; // 이 값(px) 이상 내려가면 맨 위로 버�
 const HEADER_CHANGE = 60; // 이 값(px) 이상 내려가면 헤더 배경색 변경
 const REVEAL_THRESHOLD = 0.2; // 요소가 20% 보이면 나타나는 애니메이션 실행
 const REPO_COUNT = 6; // 화면에 보여 줄 저장소 개수
+const REPO_CACHE_KEY = 'repoCache'; // 저장소 목록을 잠시 저장하는 localStorage 이름
+const REPO_CACHE_TIME = 10 * 60 * 1000; // 10분 동안은 저장된 목록을 다시 사용
 const TYPING_SPEED = 45; // 타이핑 효과: 한 글자당 시간(ms)
 
 // 한 줄 소개 문장. 가운데 조각만 파란 그라데이션으로 강조합니다.
@@ -26,6 +28,7 @@ const state = {
     status: 'loading', // 'loading' | 'success' | 'error' | 'empty'
     items: [],
     errorMessage: '',
+    note: '', // 저장해 둔 목록을 보여 줄 때의 안내 문구
   },
   filter: '전체',
 };
@@ -444,7 +447,7 @@ const renderRepos = () => {
   } else {
     // 필터 상태에 맞는 저장소만 골라 카드로 바꿉니다.
     const visible = state.filter === '전체' ? items : items.filter((repo) => (repo.language || '기타') === state.filter);
-    repoStatus.textContent = '';
+    repoStatus.textContent = state.repos.note || '';
     repoGrid.innerHTML = visible.map(repoCard).join('');
   }
   renderFilters();
@@ -455,8 +458,37 @@ const setRepos = (changes) => {
   renderRepos();
 };
 
+// 불러온 목록을 브라우저에 잠시 저장해 두고(10분), 새로고침할 때 다시 요청하지 않습니다.
+// 같은 와이파이(IP)를 여러 사람이 쓰면 시간당 60회 한도에 금방 걸리기 때문입니다.
+const readRepoCache = () => {
+  try {
+    return JSON.parse(localStorage.getItem(REPO_CACHE_KEY));
+  } catch {
+    return null;
+  }
+};
+
+const saveRepoCache = (items) => {
+  // 카드에 쓰는 값만 골라 저장합니다.
+  const slim = items.map(({ name, description, language, html_url, pushed_at }) => ({
+    name, description, language, html_url, pushed_at,
+  }));
+  localStorage.setItem(REPO_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), items: slim }));
+};
+
+const showRepos = (items, note = '') => {
+  state.filter = '전체';
+  setRepos({ status: items.length ? 'success' : 'empty', items, note });
+};
+
 async function loadRepos() {
-  setRepos({ status: 'loading', errorMessage: '' });
+  const cache = readRepoCache();
+  if (cache && Date.now() - cache.savedAt < REPO_CACHE_TIME) {
+    showRepos(cache.items); // 10분 안에 불러온 목록이 있으면 요청하지 않음
+    return;
+  }
+
+  setRepos({ status: 'loading', errorMessage: '', note: '' });
   try {
     const response = await fetch(`https://api.github.com/users/${GITHUB_USER}/repos?sort=updated&per_page=100`);
 
@@ -473,9 +505,14 @@ async function loadRepos() {
       .sort((a, b) => new Date(b.pushed_at) - new Date(a.pushed_at))
       .slice(0, REPO_COUNT);
 
-    state.filter = '전체';
-    setRepos({ status: repos.length ? 'success' : 'empty', items: repos });
+    saveRepoCache(repos);
+    showRepos(repos);
   } catch (error) {
+    // 실패해도 예전에 저장해 둔 목록이 있으면 그것을 보여 줍니다.
+    if (cache && cache.items.length) {
+      showRepos(cache.items, `지금은 GitHub에서 새로 불러올 수 없어 ${formatDate(cache.savedAt)}에 저장한 목록을 보여 줍니다.`);
+      return;
+    }
     const offline = error instanceof TypeError; // 네트워크 자체가 끊긴 경우
     setRepos({ status: 'error', errorMessage: offline ? '인터넷 연결을 확인해 주세요.' : error.message });
   }
