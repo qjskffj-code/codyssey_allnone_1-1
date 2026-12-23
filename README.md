@@ -19,7 +19,7 @@
 
 | 데스크톱 | 모바일 | 다크 모드 |
 | :---: | :---: | :---: |
-| <img src="images/screenshots/desktop.png" alt="데스크톱 첫 화면" height="220"> | <img src="images/screenshots/mobile.png" alt="모바일 첫 화면" height="220"> | <img src="images/screenshots/dark.png" alt="다크 모드 첫 화면" height="220"> |
+| <img src="images/screenshots/desktop.png" alt="데스크톱 첫 화면" height="170"> | <img src="images/screenshots/mobile.png" alt="모바일 첫 화면" height="170"> | <img src="images/screenshots/dark.png" alt="다크 모드 첫 화면" height="170"> |
 
 ---
 
